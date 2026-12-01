@@ -17,6 +17,7 @@
   - **Integration**: the contract between components (wiring, request and response shape, status codes, persistence, messages published). Business-rule branches already covered by unit tests stay out.
   - **E2E**: one test per critical user flow, end to end. Rules and contracts covered below stay out.
   - Before adding any test, search the existing tests for the same assertion. If a test at any layer already proves it, add nothing. When reviewing or touching tests, remove or merge the duplicates you find.
+- **Engineering rule** (reuse first, simplest solution, project conventions, patterns only with a reason, tests with new code, run before done, in-scope changes, readable code) applies to every code change in every project: @~/.claude/rules/engineering.md
 - **Node.js/TypeScript standards** (stack, architecture, TDD, TypeScript, API, security) live in `~/.claude/rules/node-standards.md` and load when a JS/TS file is touched. In other ecosystems, follow that project's own conventions.
 
 ### Systemic Impact
