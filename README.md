@@ -2,7 +2,7 @@
 
 This repository contains my Claude Code setup — a collection of specialized agents and skills that automate and standardize my development workflow, from picking up a ticket to requesting a code review.
 
-The goal is to make every delivery follow the same quality gates: a validated plan before any code is written, an automated review before any human review, and full traceability between the ClickUp card, the pull request, and the Slack review request.
+The goal is to make every delivery follow the same quality gates: a validated plan before any code is written, an automated review before any human review, and full traceability between the ClickUp card, the pull request, and the Teams review request.
 
 ## Repository structure
 
@@ -50,7 +50,7 @@ flowchart LR
     C --> D["4. Pull Request<br/>/update-pr"]
     D --> E["5. Review<br/>/deep-review"]
     E --> F["6. Manual QA<br/>/qa-guide"]
-    F --> G["7. Handoff<br/>/slack-msg"]
+    F --> G["7. Handoff<br/>/teams-msg"]
 ```
 
 ### 1. Branch creation — `/git-cb <ticket-id>`
@@ -92,6 +92,6 @@ Before requesting a human review, I run a multi-agent review on my own PR — sc
 
 With the automated review done, this skill generates a step-by-step manual QA guide for the change: prerequisites, how to perform the key action, sequential test scenarios with concrete inputs and expected outputs, a quick validation table, and troubleshooting. I then walk through the product by hand to confirm the change behaves as intended — automation proves the code is sound; this step proves the feature actually works.
 
-### 7. Review handoff — `/slack-msg`
+### 7. Review handoff — `/teams-msg`
 
 Finally, this skill prepares the handoff: it marks the PR as **ready for review** if it is still a draft, ensures a structured status comment exists on the ClickUp card (creating one if missing), and generates a concise, human-sounding review request with the PR and card links. The skill only writes the message — **I post it in our review channel myself**, closing the loop: the card, the PR, and the review request all stay in sync.
