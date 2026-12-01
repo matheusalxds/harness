@@ -16,6 +16,25 @@ The goal is to make every delivery follow the same quality gates: a validated pl
 | `hooks/` | Hook definitions to merge into `~/.claude/settings.json`, such as the pnpm-only guard that blocks `npm` commands. |
 | `CLAUDE.md` | Global instructions, mirrored from `~/.claude/CLAUDE.md`. |
 
+## Engineering standards
+
+Two rules in `rules/` are imported from `CLAUDE.md` and load in every session:
+
+- `engineering.md`: reuse before creating, the simplest solution that satisfies the request, project conventions first, design patterns only with a concrete signal, tests with new code, run before reporting done, in-scope changes.
+- `verified-sources.md`: every claim is checked at its source, and replies separate what was checked, what was not, and what is unknown.
+
+The engineering rule points to the skills that carry the detail, loaded on demand:
+
+| Skill | Use |
+|---|---|
+| `test-driven-development` | Writing or changing behavior, fixing a bug, adding tests. |
+| `design-patterns` | Deciding whether an abstraction or pattern is justified, or extracting shared code. |
+| `code-simplification` | Cleaning up code that works but is hard to read. |
+| `api-and-interface-design` | Designing an endpoint, a module boundary, or a type contract. |
+| `debugging-and-error-recovery` | A failing test, a broken build, or unexpected behavior. |
+
+Four of these skills come from another project; `skills/THIRD-PARTY.md` records the source and the license.
+
 ## Tooling
 
 Alongside the agents and skills, my setup runs [rtk](https://www.rtk-ai.app/) — a CLI proxy wired into Claude Code as a shell hook. Every command the assistant runs (`git`, `gh`, `find`, `grep`, `pnpm`, `docker`, ...) goes through it, and rtk compresses the output before it reaches the model's context. The result is a significant token saving on every session, with no change to how the workflow below operates.
