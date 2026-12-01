@@ -1,6 +1,6 @@
 # ClickUp Conventions (shared)
 
-Single source of truth for ClickUp rules used by `/create-cu-card`, `/comment-on-cu`, `/nr-alert-triage`, `/git-cb`, `/slack-msg`, and `/standup`. If a skill contradicts this file, this file wins.
+Single source of truth for ClickUp rules used by `/create-cu-card`, `/comment-on-cu`, `/nr-alert-triage`, `/git-cb`, `/teams-msg`, and `/standup`. If a skill contradicts this file, this file wins.
 
 ## Access: the bundled CLI
 
