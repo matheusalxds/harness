@@ -10,6 +10,7 @@ The goal is to make every delivery follow the same quality gates: a validated pl
 |---|---|
 | `agents/` | Specialized subagents — code review, test coverage, code reuse, and security analysis — invoked by the skills below. |
 | `skills/` | Slash commands that orchestrate each stage of the workflow. |
+| `rules/` | Always-loaded rules imported from `CLAUDE.md` with `@~/.claude/rules/<file>.md`, such as the engineering rule for simple, tested code. Copy them to `~/.claude/rules/`. |
 | `shared/` | Conventions referenced by multiple skills, such as the commit structure rules. |
 | `docs/` | Supporting material — the workflow slide deck. |
 | `hooks/` | Hook definitions to merge into `~/.claude/settings.json`, such as the pnpm-only guard that blocks `npm` commands. |
