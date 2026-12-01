@@ -1,6 +1,6 @@
 ---
 name: standup
-description: Generate a standup update by pulling activity from GitHub and ClickUp (HouseNumbers only) for pasting into Slack. Use when the user asks for a standup update, daily update, or says "write my standup". Smart window — 72h on Mondays (covers Friday), 24h on other days. Produces a simple, direct first-person update with each bullet tagged by the plain ClickUp URL (or "- no ticket" when none exists). "Done:" / "Doing:" format with short bullet points.
+description: Generate a standup update by pulling activity from GitHub and ClickUp (HouseNumbers only) for pasting into Slack. Use when the user asks for a standup update, daily update, or says "write my standup". Smart window — 72h on Mondays (covers Friday), 24h on other days. Produces a simple, direct first-person update with bullets tagged by the plain ClickUp URL when a card exists (no tag when none exists). "Done:" / "Doing:" format with short bullet points.
 ---
 
 # Standup Generator
@@ -117,9 +117,9 @@ Doing
 
 **Section headers have no trailing colon** — write `Done` and `Doing` as bare words, never `Done:` or `Doing:`. The bullet list itself signals the section break; the colon adds visual noise on Slack without conveying meaning.
 
-**Ticket tag at the end of each bullet** — every bullet ends with ` — ` (space, em dash `—`, space — NOT a hyphen `-`) followed by the plain ClickUp URL, e.g. ` — https://app.clickup.com/t/868jey840`. The em dash is visibly longer than a hyphen and reads cleaner as a section separator. This tag is a deliberate exception to the global no-em-dash rule: it applies only here, and the bullet text itself uses no em dashes. Slack auto-links the URL on paste. Build the URL by appending the task ID to `https://app.clickup.com/t/`. If the work has no associated ClickUp ticket (ad-hoc fix, unblocking work, etc.), use the plain text ` — no ticket` instead (no link).
+**Ticket tag at the end of each bullet** — a bullet with a ClickUp card ends with ` — ` (space, em dash `—`, space — NOT a hyphen `-`) followed by the plain ClickUp URL, e.g. ` — https://app.clickup.com/t/868jey840`. The em dash is visibly longer than a hyphen and reads cleaner as a section separator. This tag is a deliberate exception to the global no-em-dash rule: it applies only here, and the bullet text itself uses no em dashes. Slack auto-links the URL on paste. Build the URL by appending the task ID to `https://app.clickup.com/t/`. If the work has no associated ClickUp ticket (ad-hoc fix, unblocking work, etc.), the bullet ends with the sentence itself: no tag, no "no ticket", no trailing period.
 
-**No trailing period before the tag** — the sentence preceding the ticket tag must NOT end with a period (or any other terminal punctuation). Writing `... awaiting review. — https://app.clickup.com/t/868ju8r1j` looks awkward because of the dangling period before the dash. Always strip the final period so the bullet flows directly into the tag, e.g. `... awaiting review — https://app.clickup.com/t/868ju8r1j`. This applies to every bullet, including the ` — no ticket` form.
+**No trailing period before the tag** — the sentence preceding the ticket tag must NOT end with a period (or any other terminal punctuation). Writing `... awaiting review. — https://app.clickup.com/t/868ju8r1j` looks awkward because of the dangling period before the dash. Always strip the final period so the bullet flows directly into the tag, e.g. `... awaiting review — https://app.clickup.com/t/868ju8r1j`. Bullets without a card also end with no trailing period.
 
 The tag goes at the very end of the bullet. Do not use parentheses, do not use markdown `[id](url)` syntax, do not use the Slack mrkdwn `<url|id>` form — always output the plain URL.
 
@@ -201,8 +201,8 @@ A PR sitting in review is **not** "Doing" — it's Done. Only put something in "
 **Good** (describes the problem solved):
 > Added two new appraisal order intent options to unblock Ben's intake form mapping, and suppressed the false "missing appraisal" alerts that would have fired for them — https://app.clickup.com/t/868japp01
 
-**Ad-hoc work with no ticket** (use ` — no ticket`):
-> Unblocked Marcos by pairing on the local extractor setup so he could keep moving on his branch — no ticket
+**Ad-hoc work with no ticket** (no tag):
+> Unblocked Marcos by pairing on the local extractor setup so he could keep moving on his branch
 
 ## Step 6 — Merge user-provided plans (optional)
 
