@@ -172,6 +172,15 @@ comparisons (`status === 'error'`) as a separate pass.
   consumer one by one. Pointing that seam at a test resource (the test database)
   lets the production classes run behind it; several overrides that each replace
   a consumer of the same seam are a finding.
+- **P6. A unit test mocks its collaborators; it does not keep a fake.** A
+  hand-written in-memory class that stands in for a collaborator (an in-memory
+  repository, a fake store) is code that must be kept in step with production by
+  hand. In a unit test, the collaborator is a typed mock of its contract
+  (`mock<OrdersRepository>()` from `vitest-mock-extended`, or the project's
+  equivalent), and the test proves the behaviour at the boundary: the arguments
+  passed, the calls not made, the result returned. Persistence itself is proved
+  against the real database in the repository's integration spec, not through a
+  fake. A spec whose subject is the fake tests test code and goes.
 
 ### Test structure
 
