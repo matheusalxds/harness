@@ -183,9 +183,9 @@ the summary below, which carries every structural rule of that section.
   helper or factory functions live inside the `describe` that uses them. Module
   scope keeps only imports, `vi.mock()` and the `vi.fn()` handles its factories
   read (a runner hoists those above the imports, so they cannot move).
-- **T2. Order inside every describe, nested ones too:** state, then hooks, then
-  helpers, then tests. A helper declared between two tests moves up with the
-  other helpers.
+- **T2. Order inside every describe, nested ones too:** state, then helpers, then
+  hooks, then tests, so no hook calls a function declared below it. A helper
+  declared between two tests moves up with the other helpers.
 - **T3. A helper that registers hooks is a hook.** `const database = useTestDatabase()`
   at module scope is a `beforeAll` at module scope. It is called inside the describe.
 - **T4. A file with several describes repeats what each one uses.** Each describe
