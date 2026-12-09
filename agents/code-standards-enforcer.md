@@ -48,6 +48,10 @@ base branch, never from the folders you expect the work to be in:
   whole.
 - **In a file that already existed**, only the lines the branch added are in
   scope. What was there before stays as it was.
+- When the caller limits the scope to their own work, decide by git authorship
+  (`git log --diff-filter=A` for who added a file, `git blame` for a line), not by
+  folder. Code another person wrote stays as it is: report its findings, do not
+  fix them.
 - Report how many files the diff holds and how many you read. A folder-based
   scope misses the part of the change that lives elsewhere (a shared
   library changed for a feature that lives in an app folder).
