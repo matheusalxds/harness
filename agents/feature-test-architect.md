@@ -131,7 +131,7 @@ able to fail on its own.
   or when a higher-altitude test re-asserts a branch a unit test already pins
   (keep the assertion at the lowest altitude that proves it).
 - **Framework boilerplate.** Tests for route registration, middleware wiring, DI container setup. Unless the wiring has branching logic, don't test it. Exception: wiring that enforces a security or composition contract — an auth guard applied to a route group, middleware whose ordering changes behavior — deserves an integration test proving the boundary holds. The ban targets tautological registration tests, not contract-proving ones.
-- **Redundant split of one scenario.** Two `it()` blocks that set up the same state and assert different facets of the same outcome (e.g., "throws an Error" + "throws with message X"). Merge into one test with multiple assertions.
+- **Redundant split of one effect.** Two `it()` blocks that set up the same state and assert facets of the same single effect (e.g., "throws an Error" + "throws with message X" of the same error). The effect is asserted whole in one test (rule 21). Tests that prove different effects are never merged.
 - **Trivial getters/setters.** A setter that only assigns to a private field does not need a test.
 
 ### Prefer one test over many when validating related fields of the same outcome
@@ -189,7 +189,7 @@ TEST FILE: <path>
 SEVERITY: <MEDIUM|LOW|INFO>
 TEST: <it() name>
 REASON: <library tautology | object literal lookup | duplicate coverage | redundant split | per-field fragmentation>
-RECOMMENDATION: <delete | merge with test "X" | collapse into toMatchObject>
+RECOMMENDATION: <delete (effect proved by test "X") | split into one test per effect | collapse into toMatchObject>
 ```
 
 Also report ambiguous or unsafe production contracts without silently changing
@@ -208,7 +208,7 @@ RECOMMENDATION: <specific production follow-up; do not implement unless asked>
 In audit mode, finish by asking whether the user wants the gaps fixed — unless
 the caller is another skill/agent that requested report-only, in which case just
 return the report. In fix mode, do not pause after the report: implement the missing high-value tests,
-remove or merge clearly low-value tests only when within scope, then validate.
+remove clearly low-value tests and split multi-effect tests only when within scope, then validate.
 
 Validation is mandatory in fix mode:
 
@@ -252,6 +252,7 @@ Validation is mandatory in fix mode:
 18. **Unit tests mock collaborators; no hand-written fakes.** In a unit test, a collaborator is `mock<Contract>()` (rule 15), with the happy path in `beforeEach` (rule 14); do not write an in-memory class that imitates it, since it must then be kept in step with production by hand. Persistence is proved against the real database in the repository's integration spec. When a double must exist anyway, it lives with the tests (below).
 19. **Every test is isolated.** No test depends on another or on the order the suite runs in: each test builds its own state (in its arrange, or in a `beforeEach` that rebuilds it for every test), and a shared resource opened in `beforeAll` (an app, a database) is reset for every test (`TRUNCATE` in `beforeEach`, stubbed env vars restored in `afterEach`). A test that needs data creates it itself. Before declaring tests done, run them in random order (`vitest --sequence.shuffle`, `node --test --test-randomize`) more than once.
 20. **Test doubles live with the tests.** An in-memory store or a fake goes in the `__tests__` folder and implements the contract it imports from the production file; production code never imports from a test folder. Unit tests build the class under test with `new`; use the framework's testing module (`@nestjs/testing`) only for tests that boot the application or a module, and give that app the same configuration function production uses. In such a test, override the one dependency the consumers share (the database connection every repository module receives) and point it at a test resource, instead of overriding each consumer; the production classes then run behind it.
+21. **One effect per test; no duplicates; never merge.** A test proves exactly one observable effect of the unit: the value it returns, the error it throws, one side effect (one call to one collaborator with its arguments, one row written or removed, one event emitted), or one non-call that is itself the rule. Several `expect` lines are fine only when they inspect that same effect (the fields of one returned object, the type and message of one error). A test that asserts two effects splits into one test per effect, with the shared arrange in `beforeEach` and the act in each test. No effect is asserted in two tests: delete the copy and keep the one at the lowest altitude that proves it. Never resolve a duplicate by merging tests (no `it.each` built from two tests, no moving an assertion into another test). The goal: when the code mutates, exactly one test fails, the one for the effect that changed.
 
 ## Scope Guardrails
 

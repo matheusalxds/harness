@@ -255,6 +255,16 @@ the summary below, which carries every structural rule of that section.
   reset for every test (`TRUNCATE` in `beforeEach`, `vi.unstubAllEnvs()` in
   `afterEach`). Prove it: run the suite in random order (`vitest --sequence.shuffle`,
   `node --test --test-randomize`) more than once, and report the runs.
+- **T14. One effect per test; no duplicates; never merge.** A test proves one
+  observable effect: the value returned, the error thrown, one side effect (one
+  call to one collaborator with its arguments, one row written or removed, one
+  event emitted), or one non-call that is the rule. Several `expect` lines are
+  fine only when they inspect that same effect. A test asserting two effects is
+  a finding and splits into one test per effect (shared arrange in
+  `beforeEach`, act in each test). An effect asserted in two tests is a finding:
+  delete the copy, keeping the lowest layer that proves it. Never fix either by
+  merging tests (no `it.each` built from two tests, no assertion moved into
+  another test). When the code mutates, exactly one test fails.
 - **T12. What a setup opens, a hook closes.** A real resource a setup opens (a
   database pool, a server, a listening port, a temporary file) is closed in the
   matching `afterEach` or `afterAll` of the same describe. An in-memory fake opens
