@@ -166,6 +166,12 @@ comparisons (`status === 'error'`) as a separate pass.
   booting the application or a module, guards, pipes, routes, a provider swapped
   for a double. Such a test builds the app with the same configuration function
   production uses, so it proves the production setup.
+- **P5. Swap at the shared seam.** When a test boots the application, it replaces
+  the one dependency its consumers share (the database connection every
+  repository module receives, the HTTP client every adapter uses), not each
+  consumer one by one. Pointing that seam at a test resource (the test database)
+  lets the production classes run behind it; several overrides that each replace
+  a consumer of the same seam are a finding.
 
 ### Test structure
 
