@@ -239,7 +239,7 @@ the summary below, which carries every structural rule of that section.
   describe start with the same setup, called the same way (a `setup()` or
   `open()` helper, the subject under test constructed, the same fixture, the
   same mock configured), it is declared once as suite state
-  (`let repository: InMemoryOrderRepository;`), assigned in that describe's
+  (`let repository: MockProxy<OrderRepository>;`), assigned in that describe's
   `beforeEach`, and the tests keep only what differs. A test that needs another
   setup reassigns that state in its own arrange. When building the default first
   would change what such a test observes (a request sent, a call counted, a
