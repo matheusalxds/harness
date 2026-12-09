@@ -146,6 +146,27 @@ comparisons (`status === 'error'`) as a separate pass.
   type. A copy kept on purpose (a response contract that must not move when a
   table column does) is reported as kept, with that reason.
 
+### Production and test code
+
+- **P1. Production code imports no test code.** A fake, an in-memory store or
+  any other test double lives in a `__tests__` folder (or the project's test
+  folder) and is never built into production: no production file imports from
+  a test folder. When production uses a double as a fallback (an in-memory store
+  when a setting is missing), that fallback is a finding: the setting becomes
+  required, and the double moves to the tests. This changes behaviour: report it
+  as a decision for the caller before fixing.
+- **P2. The contract lives with production.** The interface, its token and its
+  types sit in the production file next to the production class. The test double
+  implements that contract and imports it from production, never the other way.
+- **P3. A field that only holds a constructor argument is a parameter property**
+  (`constructor(private readonly db: Database) {}`), when the project's linter
+  allows it. Check the lint config first; do not edit it to allow it.
+- **P4. Unit tests build the class with `new`.** A framework's testing module
+  (`@nestjs/testing` and the like) is for tests that need the framework itself:
+  booting the application or a module, guards, pipes, routes, a provider swapped
+  for a double. Such a test builds the app with the same configuration function
+  production uses, so it proves the production setup.
+
 ### Test structure
 
 The source of these rules is the Test Writing Rules of
