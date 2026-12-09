@@ -186,6 +186,20 @@ the summary below, which carries every structural rule of that section.
   arguments and side effects are asserted in the test itself.
 - **T9. A typed mock is created where it is used** (`mock<T>()` in the spec), not
   through a shared helper whose only job is to return it (see F4).
+- **T10. Arrange, Act, Assert.** A test body has three parts in this order, each
+  one a block of its own with a blank line between them: the arrange (what the
+  scenario needs), the act (the one call under test) and the assert (every
+  check of its outcome). An assert followed by more work is a finding: either
+  the test proves more than one behaviour and splits into one test per
+  behaviour, or every outcome is captured before the first assert. A one-line
+  test whose act sits inside the assert is fine. An end-to-end journey that
+  checks the screen after each step is the exception: keep its step order and
+  report it as kept.
+- **T11. What every test repeats goes to `beforeEach`.** A setup that every test
+  of a describe repeats (the same object built, the same mock configured, the
+  same component mounted) is written once, in that describe's `beforeEach`, and
+  the tests keep only what differs. A setup only some tests share stays in them,
+  or in a nested describe for those tests.
 
 ### Functions
 
@@ -278,7 +292,7 @@ Work in this order, and validate after each step, so a failure points at one cha
    behaviour. If none does, write the test first and see it pass on the old code.
    Run the type check after this step: it finds the fixtures that were inferred
    as `string` and now need the type.
-3. **Tests: structure (T0 to T9), then functions (F1 to F4).** Move text, do not
+3. **Tests: structure (T0 to T11), then functions (F1 to F4).** Move text, do not
    retype it. Where the project has a formatter, let it fix the indentation;
    where it has none, keep the file's own style and line breaks.
    - A state initialised by calling a helper declared after it: turn that helper
