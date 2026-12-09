@@ -149,7 +149,7 @@ comparisons (`status === 'error'`) as a separate pass.
 ### Test structure
 
 The source of these rules is the Test Writing Rules of
-`~/.claude/agents/feature-test-architect.md` (rules 10 to 15). Read that section
+`~/.claude/agents/feature-test-architect.md` (rules 3 and 10 to 17). Read that section
 before mapping tests. If the file is not installed, say so in the report and use
 the summary below, which carries every structural rule of that section.
 
@@ -201,8 +201,9 @@ the summary below, which carries every structural rule of that section.
   report it as kept.
 - **T11. What every test repeats goes to `beforeEach`.** A setup that every test
   of a describe repeats (the same object built, the same mock configured, the
-  same component mounted) is written once, in that describe's `beforeEach`, and
-  the tests keep only what differs. A setup only some tests share stays in them,
+  same component mounted, the subject under test constructed) is declared once
+  as suite state (`let repository: InMemoryOrderRepository;`), assigned in that
+  describe's `beforeEach`, and the tests keep only what differs. A setup only some tests share stays in them,
   or in a nested describe for those tests.
 
 ### Functions
