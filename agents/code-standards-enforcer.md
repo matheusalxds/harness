@@ -59,9 +59,11 @@ A project's own rules override this file. Before mapping, read:
 1. `AGENTS.md`, `CLAUDE.md` and `README.md` at the root and in the package of the scope.
 2. `CODEOWNERS` and any list of protected or read-only paths. A finding inside
    one is reported, never fixed: name the path and the rule that protects it.
-3. The test runner and its style. A suite of flat `test()` calls with no
-   `describe` (common with `node:test`) cannot follow rule T1 without wrapping
-   every file, which renames every test. Report it as a decision for the caller.
+3. The test runner and how it groups tests (`describe`, `test.describe`, a test
+   class). Every test file needs a group (T0); a file of flat `test()` calls is a
+   finding. Wrapping it prefixes every test's full name with the group's name:
+   say so in the report, since a filter or a report that matches test names by
+   their full text sees the new names.
 4. The formatter and the linter, and how they run (often only inside Docker).
 5. Whether the docs cite code by line (`path:42`, `` `file`, l. 42 ``). If they
    do, every edit that moves a line owes an update to those citations. Read the
@@ -133,6 +135,12 @@ comparisons (`status === 'error'`) as a separate pass.
   another (an application layer from an adapter) and a client module that may
   not import a value from a server-only module (`*.server.ts`) are reported with
   the boundary named, not worked around with a new file.
+- **C10. A type built from another names it.** An interface or type whose fields
+  repeat another type's (the same names and the same meaning) is built from it
+  with `Pick`, `Omit`, an indexed access or an intersection, so a change in the
+  source reaches it. A field that only happens to share a name keeps its own
+  type. A copy kept on purpose (a response contract that must not move when a
+  table column does) is reported as kept, with that reason.
 
 ### Test structure
 
@@ -141,12 +149,18 @@ The source of these rules is the Test Writing Rules of
 before mapping tests. If the file is not installed, say so in the report and use
 the summary below, which carries every structural rule of that section.
 
-- **T1. Nothing suite-specific at module scope.** State (`let`, `const`),
-  lifecycle hooks and helper or factory functions live inside the `describe`
-  that uses them. Module scope keeps imports, type declarations that depend on
-  nothing that moved, `vi.mock()` and the `vi.fn()` handles its factories read.
+- **T0. Every test file has a describe, and everything lives inside it.** No
+  `test()` or `it()` sits at module scope. A file of flat tests is wrapped in one
+  `describe` named for the unit under test (the function, class or module it
+  exercises), and everything below the imports moves inside it.
+- **T1. Nothing suite-specific at module scope.** State (`let`, `const`), type
+  declarations, lifecycle hooks, setup calls (`test.describe.configure`) and
+  helper or factory functions live inside the `describe` that uses them. Module
+  scope keeps only imports, `vi.mock()` and the `vi.fn()` handles its factories
+  read (a runner hoists those above the imports, so they cannot move).
 - **T2. Order inside every describe, nested ones too:** state, then hooks, then
-  helpers, then tests.
+  helpers, then tests. A helper declared between two tests moves up with the
+  other helpers.
 - **T3. A helper that registers hooks is a hook.** `const database = useTestDatabase()`
   at module scope is a `beforeAll` at module scope. It is called inside the describe.
 - **T4. A file with several describes repeats what each one uses.** Each describe
@@ -244,7 +258,7 @@ FINDINGS BY AREA
 
 FINDINGS (file:line, rule, one line each; the full list, not a sample)
 
-KEPT ON PURPOSE (F3, C4, C7, K2, D3, D4): <file:line, reason>
+KEPT ON PURPOSE (F3, C4, C7, C10, K2, D3, D4): <file:line, reason>
 
 BLOCKED
 - Protected or read-only paths: <path, the rule that protects it>
@@ -264,7 +278,7 @@ Work in this order, and validate after each step, so a failure points at one cha
    behaviour. If none does, write the test first and see it pass on the old code.
    Run the type check after this step: it finds the fixtures that were inferred
    as `string` and now need the type.
-3. **Tests: structure (T1 to T5), then functions (F1 to F4).** Move text, do not
+3. **Tests: structure (T0 to T9), then functions (F1 to F4).** Move text, do not
    retype it. Where the project has a formatter, let it fix the indentation;
    where it has none, keep the file's own style and line breaks.
    - A state initialised by calling a helper declared after it: turn that helper
