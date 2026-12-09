@@ -8,7 +8,7 @@ The goal is to make every delivery follow the same quality gates: a validated pl
 
 | Directory | Contents |
 |---|---|
-| `agents/` | Specialized subagents — code review, test coverage, code reuse, and security analysis — invoked by the skills below. |
+| `agents/` | Specialized subagents — code review, test coverage, code reuse, code standards, and security analysis — invoked by the skills below. |
 | `skills/` | Slash commands that orchestrate each stage of the workflow. |
 | `rules/` | Always-loaded rules imported from `CLAUDE.md` with `@~/.claude/rules/<file>.md`, such as the engineering rule for simple, tested code and the verified-sources rule. Copy them to `~/.claude/rules/`. |
 | `shared/` | Conventions referenced by multiple skills, such as the commit structure rules. |
