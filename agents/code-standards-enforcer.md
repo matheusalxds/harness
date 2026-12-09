@@ -211,6 +211,10 @@ the summary below, which carries every structural rule of that section.
   a nested describe with the `beforeEach`, and the others stay beside it: nothing
   is built twice in one test. The act of a test is never moved there, and a
   call made with different arguments in each test is not a shared setup.
+- **T12. What a setup opens, a hook closes.** A real resource a setup opens (a
+  database pool, a server, a listening port, a temporary file) is closed in the
+  matching `afterEach` or `afterAll` of the same describe. An in-memory fake opens
+  nothing and needs no teardown: do not add one for it.
 
 ### Functions
 
@@ -303,7 +307,7 @@ Work in this order, and validate after each step, so a failure points at one cha
    behaviour. If none does, write the test first and see it pass on the old code.
    Run the type check after this step: it finds the fixtures that were inferred
    as `string` and now need the type.
-3. **Tests: structure (T0 to T11), then functions (F1 to F4).** Move text, do not
+3. **Tests: structure (T0 to T12), then functions (F1 to F4).** Move text, do not
    retype it. Where the project has a formatter, let it fix the indentation;
    where it has none, keep the file's own style and line breaks.
    - A state initialised by calling a helper declared after it: turn that helper
