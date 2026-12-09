@@ -199,12 +199,18 @@ the summary below, which carries every structural rule of that section.
   test whose act sits inside the assert is fine. An end-to-end journey that
   checks the screen after each step is the exception: keep its step order and
   report it as kept.
-- **T11. What every test repeats goes to `beforeEach`.** A setup that every test
-  of a describe repeats (the same object built, the same mock configured, the
-  same component mounted, the subject under test constructed) is declared once
-  as suite state (`let repository: InMemoryOrderRepository;`), assigned in that
-  describe's `beforeEach`, and the tests keep only what differs. A setup only some tests share stays in them,
-  or in a nested describe for those tests.
+- **T11. A setup most tests repeat goes to `beforeEach`.** When most tests of a
+  describe start with the same setup, called the same way (a `setup()` or
+  `open()` helper, the subject under test constructed, the same fixture, the
+  same mock configured), it is declared once as suite state
+  (`let repository: InMemoryOrderRepository;`), assigned in that describe's
+  `beforeEach`, and the tests keep only what differs. A test that needs another
+  setup reassigns that state in its own arrange. When building the default first
+  would change what such a test observes (a request sent, a call counted, a
+  component that reads data on mount), the tests that share the default go into
+  a nested describe with the `beforeEach`, and the others stay beside it: nothing
+  is built twice in one test. The act of a test is never moved there, and a
+  call made with different arguments in each test is not a shared setup.
 
 ### Functions
 
