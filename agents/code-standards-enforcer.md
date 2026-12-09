@@ -247,6 +247,14 @@ the summary below, which carries every structural rule of that section.
   a nested describe with the `beforeEach`, and the others stay beside it: nothing
   is built twice in one test. The act of a test is never moved there, and a
   call made with different arguments in each test is not a shared setup.
+- **T13. Every test is isolated.** No test depends on another: each one builds
+  its own state, in its arrange or in a `beforeEach` that rebuilds it for every
+  test, never reads what an earlier test left behind (rows in a shared database,
+  a stubbed environment variable, a mock's history), and passes alone or in any
+  order. A shared resource opened once in `beforeAll` (an app, a database) is
+  reset for every test (`TRUNCATE` in `beforeEach`, `vi.unstubAllEnvs()` in
+  `afterEach`). Prove it: run the suite in random order (`vitest --sequence.shuffle`,
+  `node --test --test-randomize`) more than once, and report the runs.
 - **T12. What a setup opens, a hook closes.** A real resource a setup opens (a
   database pool, a server, a listening port, a temporary file) is closed in the
   matching `afterEach` or `afterAll` of the same describe. An in-memory fake opens
