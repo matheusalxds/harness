@@ -1,20 +1,20 @@
 ---
 name: git-cb
-description: Creates a new branch named after a ClickUp card (type/<clickup-id>-<short-description>) and moves the card to "in progress". Use when the user asks to create a branch for a card or starts work on a ClickUp task.
-argument-hint: <clickup-card-id-or-url>
+description: Creates a new branch named after a pm-os card (type/<issue-number>-<short-description>). Use when the user asks to create a branch for a card or starts work on a card.
+argument-hint: <pm-os-issue-number-or-url>
 disable-model-invocation: true
 ---
 
-# Create Branch from ClickUp Card
+# Create Branch from a pm-os Card
 
-ClickUp access (CLI invocation, auth check, command list): read `~/.claude/shared/clickup-conventions.md` first and follow it.
+Cards live in pm-os (`HouseNumbers/pm-os`) as GitHub issues; ClickUp is no longer used.
 
-Create a new branch based on ClickUp card:
+Create a new branch based on the card:
 
-- Use the $ARGUMENTS as ClickUp task identifier
-- Read the card to get context (title, description):
+- Use $ARGUMENTS as the issue number (`<n>`, `#<n>` or `https://github.com/HouseNumbers/pm-os/issues/<n>`)
+- Read the card to get context (title, body):
   ```bash
-  node .agents/skills/clickup/query.mjs get $ARGUMENTS
+  gh issue view <n> -R HouseNumbers/pm-os --json number,title,body
   ```
 - Follow conventional-commit type prefixes for branch naming:
   - feat/ for new features
@@ -22,16 +22,11 @@ Create a new branch based on ClickUp card:
   - chore/ for maintenance tasks
   - refactor/ for code refactoring
 - Use a very short, clear branch name
-- Branch format: <type>/<clickup-id>-<short-description>
-  - Example: feat/868g584nb-date-table
+- Branch format: <type>/<issue-number>-<short-description>
+  - Example: feat/316-date-table
+  - The number lets `/create-plan` (`.plans/<issue-number>-<slug>.md`) and `/deep-review` find the plan for the branch
 - Create the branch with:
 git cb <branch-name>
-- After the branch is created, move the card to "in progress":
-  ```bash
-  node .agents/skills/clickup/query.mjs status <clickup-id> "in progress"
-  ```
-  The match is case insensitive and partial. If the command fails (e.g. the list has no "in progress" status), run `status <clickup-id>` with no argument to list the valid ones, report the error to the user, and do not block the branch creation.
 - Inform the user:
   - The branch name created
-  - That the ClickUp ticket was moved to "in progress" (or that the status update failed, with the reason)
   - Next steps to start development

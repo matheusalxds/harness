@@ -23,11 +23,6 @@ Input: the plan file passed in $ARGUMENTS; if absent, use the most recent file i
    - **Done when** — objective completion criteria, citing the source plan's acceptance criteria (`AC-n`) this feature satisfies
 4. Write `00-overview.md` with: the source plan's Context and Out of scope, the ordered feature list, which features are sequential vs parallelizable (derived from the dependency declarations), a suggested implementation order, and a Progress table (one row per feature: status `pending` / `done`, evidence).
 5. Report the folder path and a one-paragraph parallelization summary.
-6. **Mirror the split into ClickUp (ask first)** — after reporting, ask the user whether to create the ClickUp structure for this split. If they accept:
-   - **Parent card** — if the source plan is tied to an existing ClickUp card (e.g. the plan file is named `.plans/<clickup-id>-<slug>.md`), use that card as the parent; do NOT create a duplicate. Otherwise, draft a new parent card from the source plan following the `/create-cu-card` house format (Summary / What? / Why? / How? / Acceptance Criteria) and confirm the destination list before creating.
-   - **Subtasks** — create one subtask per feature file under the parent, titled `NN — <feature title>`. The description carries the feature's Goal, Scope (with the planned commits), Tests, Verification, and Done when, following the rendering rules in `~/.claude/shared/clickup-conventions.md`.
-   - **Link back** — after creation, add each subtask's URL to its feature file (a `ClickUp:` line right under the title) and list all subtask links in `00-overview.md`.
-   - Show the drafted parent content and the subtask titles to the user for approval **before** creating anything in ClickUp.
 
 ## Rules
 
@@ -36,4 +31,3 @@ Input: the plan file passed in $ARGUMENTS; if absent, use the most recent file i
 - Features are parallelizable only when their Scope file sets are disjoint. A shared file (schema, barrel `index.ts`, `package.json`, shared config) makes them sequential, with an explicit dependency.
 - A feature moves to `done` in the overview's Progress table only after its Verification commands pass, with the command and the date recorded as evidence.
 - Split and reorganize the source plan's content — do not rewrite or invent; if the plan lacks information a feature file needs, flag the gap in that file instead of filling it in.
-- Never create ClickUp items without the user's explicit approval of the drafts and the destination — and never as a silent side effect: step 6 always starts with the question.
