@@ -94,9 +94,9 @@ When planning the **Implementation steps** section, each commit must appear on i
 
 9.5 **Independent critique before presenting** (every plan): launch a `Plan` subagent (read-only; leave `model` unset so it inherits the session model) with only the card content, the draft plan, and the "Red flags in a plan" list below. Leave out your own reasoning and exploration notes: the critic's value is a context that has not seen how the plan was reached. Ask it to check the plan against the card and the real code, and to report only gaps that affect correctness or the card's requirements: a card requirement with no acceptance criterion, a criterion with no test, a red flag hit, or an assumption about the code that the files contradict, each citing the plan line or file it refers to and stating the concrete change to the plan that fixes it. "No gaps found" is a valid and expected result for a sound plan: a critic asked to find gaps usually reports some anyway, so tell it to return only constructive findings. Drop any finding that has no concrete fix or is about style, wording, or "nice to have". Apply the fixes that hold up, and tell the user which findings you dismissed and why.
 
-10. **Persist the plan after the user validates it** — once the user approves the plan, save it in full to `.plans/<issue-number>-<slug>.md` at the repository root (`.plans/<slug>.md` when there is no pm-os issue). Ensure `.plans/` is git-ignored **without touching the team's `.gitignore`**: add the line `.plans/` to `.git/info/exclude` if it's not already there. Tell the user the saved path — that file allows resuming implementation in another session and is the default input of `/split-plan`.
+10. **Persist the plan after the user validates it** — once the user approves the plan, save it in full to `.plans/<issue-number>-<slug>.md` at the repository root (`.plans/<slug>.md` when there is no pm-os issue). Ensure `.plans/` is git-ignored **without touching the team's `.gitignore`**: add the line `.plans/` to `.git/info/exclude` if it's not already there. Tell the user the saved path and the plan's resume prompt — that file allows resuming implementation in another session and is the default input of `/split-plan`.
 
-11. **Keep Progress current during implementation**: when implementation starts or resumes in a new session, read the plan's Progress section and `git log` first. Mark a criterion `done` only after its test or Verification command passes, recording the command and the date as evidence. A criterion without recorded evidence stays `pending`, whatever the code looks like.
+11. **Keep Progress and Handoff current during implementation**: when implementation starts or resumes in a new session (from the resume prompt), read the plan's Progress and Handoff sections and `git log` first, then continue from **Next step**. Update Handoff after each criterion moves to `done`, after any decision the plan does not record, and before the session ends: anything a new session would need to ask about goes there, not only in the conversation. Once the plan is split with `/split-plan`, the split overview's Handoff takes over: replace this plan's Handoff with one line pointing to that overview. Mark a criterion `done` only after its test or Verification command passes, recording the command and the date as evidence. A criterion without recorded evidence stays `pending`, whatever the code looks like.
 
 ## Expected plan format
 
@@ -116,6 +116,12 @@ When planning the **Implementation steps** section, each commit must appear on i
 - **Out of scope** — identified but deliberately not addressed here. Always populate this section, even if with "nothing adjacent was identified".
 - **Verification** — concrete commands to validate end-to-end (e.g. `CI=true NO_COLOR=1 TURBO_UI=false pnpm turbo test:agentic --filter=<pkg>`), not generic instructions like "run the tests".
 - **Progress**: one row per acceptance criterion with status (`pending` / `done`) and evidence (the command that passed and the date). Every row starts as `pending`; step 11 keeps it current.
+- **Handoff**: what a new session needs to continue without asking. Step 11 keeps it current.
+  - **Branch**: the branch the work happens on, or `not created yet`
+  - **Next step**: the acceptance criterion and the implementation step to do next
+  - **Decisions**: choices made during implementation that the plan does not record, each with its reason
+  - **Open questions**: what is blocked or waiting on someone, or `none`
+  - **Resume prompt**: the line to paste in a new session: `Continue the work in .plans/<plan-file>.md`
 
 ## Red flags in a plan
 
