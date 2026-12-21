@@ -46,4 +46,5 @@ Keep the Handoff section current: update it after each feature moves to `done`, 
 - Features are parallelizable only when their Scope file sets are disjoint. A shared file (schema, barrel `index.ts`, `package.json`, shared config) makes them sequential, with an explicit dependency.
 - A feature moves to `done` in the overview's Progress table only after its Verification commands pass, with the command and the date recorded as evidence.
 - The split stays in local files. Never create issues, cards, or other tracker items from it.
+- When the last feature moves to `done`, run the final check of `/create-plan` (step 12, the review agents in audit mode on the branch's diff) before the work is declared done.
 - Split and reorganize the source plan's content — do not rewrite or invent; if the plan lacks information a feature file needs, flag the gap in that file instead of filling it in.
