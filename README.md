@@ -2,7 +2,7 @@
 
 This repository contains my Claude Code setup — a collection of specialized agents and skills that automate and standardize my development workflow, from picking up a ticket to requesting a code review.
 
-The goal is to make every delivery follow the same quality gates: a validated plan before any code is written, an automated review before any human review, and full traceability between the ClickUp card, the pull request, and the Teams review request.
+The goal is to make every delivery follow the same quality gates: a validated plan before any code is written, an automated review before any human review, and full traceability between the pm-os card (a GitHub issue), the pull request, and the Teams review request.
 
 ## Repository structure
 
@@ -55,7 +55,7 @@ flowchart LR
 
 ### 1. Branch creation — `/git-cb <ticket-id>`
 
-Given a ClickUp ticket ID, the skill reads the card (title and description), identifies the nature of the change (new feature, bug fix, chore, refactor), and creates a branch named `<type>/<clickup-id>-<short-description>` — e.g. `feat/868g584nb-date-table`. It then moves the ClickUp card to **"in progress"** automatically, so the board reflects reality the moment work starts.
+Given a pm-os issue number, the skill reads the card (title and body), identifies the nature of the change (new feature, bug fix, chore, refactor), and creates a branch named `<type>/<issue-number>-<short-description>` — e.g. `feat/316-date-table`. The number in the branch is how `/create-plan` and `/deep-review` find the plan for that work.
 
 ### 2. Planning — `/create-plan`
 
@@ -67,7 +67,7 @@ Before any code is written, this skill produces a structured implementation plan
 - a security agent surfaces requirements early (tenant scoping, webhook validation, secrets/PII handling) when the card touches those surfaces;
 - the plan is guided by YAGNI, pragmatic DRY, and TDD — steps are ordered test-first, and the **typed commit sequence** (`test:`, `feat:`, `docs:`, ...) is already laid out per file.
 
-The output follows a fixed format: context, approach, reused code, affected files, implementation steps, test scenarios, risks, **out-of-scope items**, and concrete verification commands. Once validated, the plan is **saved to `.plans/<card-id>.md`** (git-ignored locally) — so implementation can resume in another session, and `/split-plan` can break it into individually shippable feature files when the work benefits from that — optionally mirroring the split into ClickUp as a parent card with one subtask per slice. I then review the plan to confirm the approach makes sense and no requirement was missed. **Implementation only starts after the plan is validated** — this is the main checkpoint for catching gaps while they are still cheap to fix.
+The output follows a fixed format: context, approach, reused code, affected files, implementation steps, test scenarios, risks, **out-of-scope items**, and concrete verification commands. Once validated, the plan is **saved to `.plans/<issue-number>-<slug>.md`** (git-ignored locally) — so implementation can resume in another session, and `/split-plan` can break it into individually shippable feature files when the work benefits from that. I then review the plan to confirm the approach makes sense and no requirement was missed. **Implementation only starts after the plan is validated** — this is the main checkpoint for catching gaps while they are still cheap to fix.
 
 ### 3. Implementation
 
@@ -78,7 +78,7 @@ The validated plan is executed, following the team's engineering standards (test
 Once the implementation is complete, the pull request is opened and this skill standardizes it end to end:
 
 - sets a **SEMVER-formatted title** (`feat(web-app): ...`) following the shared commit conventions;
-- fills in the **Criteria of Done**, the ClickUp card link, and a "What this does" section explaining the change and why it exists;
+- fills in the **Criteria of Done**, the pm-os card link, and a "What this does" section explaining the change and why it exists;
 - adds tables for any **environment variables** added or removed (`.env.sample` / CI config);
 - addresses any existing review comments, ensures I am the assignee, and mentions `@claude` to trigger the automated reviewer.
 
@@ -94,4 +94,4 @@ With the automated review done, this skill generates a step-by-step manual QA gu
 
 ### 7. Review handoff — `/teams-msg`
 
-Finally, this skill prepares the handoff: it marks the PR as **ready for review** if it is still a draft, ensures a structured status comment exists on the ClickUp card (creating one if missing), and generates a concise, human-sounding review request with the PR and card links. The skill only writes the message — **I post it in our review channel myself**, closing the loop: the card, the PR, and the review request all stay in sync.
+Finally, this skill prepares the handoff: it marks the PR as **ready for review** if it is still a draft, makes sure the pm-os card links back to the PR (posting that comment only after I confirm), and generates a concise, human-sounding review request with the PR and card links. The skill only writes the message — **I post it in our review channel myself**, closing the loop: the card, the PR, and the review request all stay in sync.

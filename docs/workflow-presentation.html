@@ -236,7 +236,7 @@
     <section class="slide active" data-stage="0">
       <div class="eyebrow">development workflow <span class="dim">· claude harness</span></div>
       <h1>From ticket to review, <em>the same way</em> every time.</h1>
-      <p class="lead">How a ClickUp card becomes reviewed, traceable code — seven stages where automation handles the repetitive work and the developer decides at the checkpoints that matter.</p>
+      <p class="lead">How a pm-os card becomes reviewed, traceable code — seven stages where automation handles the repetitive work and the developer decides at the checkpoints that matter.</p>
     </section>
 
     <!-- 2 · The flow at a glance -->
@@ -264,12 +264,11 @@
       <div class="eyebrow">stage 01 <span class="dim">· branch</span></div>
       <h2>It starts with a ticket — and ends with a board that's <em>already true</em></h2>
       <ul>
-        <li>The <strong>ClickUp card</strong> is read and classified: <strong>feature, fix, chore, or refactor</strong></li>
+        <li>The <strong>pm-os card</strong> (a GitHub issue) is read and classified: <strong>feature, fix, chore, or refactor</strong></li>
         <li>The branch name encodes the full context, machine- and human-readable</li>
-        <li>The ClickUp card moves to <strong>“in progress”</strong> the moment work starts</li>
       </ul>
-      <pre><code><span class="add">feat/868g584nb-date-table</span>
-<span class="cm">└ type  └ ClickUp id   └ what it's about</span></code></pre>
+      <pre><code><span class="add">feat/316-date-table</span>
+<span class="cm">└ type └ issue └ what it's about</span></code></pre>
     </section>
 
     <!-- 4 · Stage 2 -->
@@ -291,7 +290,7 @@
             <li>The <strong>full ticket</strong> is read — comments, attachments, subtasks — with questions asked when something is ambiguous</li>
             <li>The <strong>reuse agent</strong> hunts existing code before anything new is proposed — flagging what belongs in <strong>shared packages</strong></li>
             <li>The <strong>security agent</strong> raises requirements while they're cheapest to address</li>
-            <li>Validated plans are <strong>saved to <code>.plans/</code></strong>; <code>/split-plan</code> turns them into shippable slices — optionally ClickUp <strong>subtasks</strong></li>
+            <li>Validated plans are <strong>saved to <code>.plans/</code></strong>; <code>/split-plan</code> turns them into shippable slices</li>
           </ul>
           <div class="checkpoint">
             <span class="mark">GATE ✓</span>
@@ -333,7 +332,7 @@
       <h2>A PR that <em>explains itself</em></h2>
       <ul>
         <li><strong>SEMVER title</strong> following the shared commit conventions</li>
-        <li>Criteria of Done, the ClickUp link, and a plain-English <strong>“What this does”</strong></li>
+        <li>Criteria of Done, the pm-os card link, and a plain-English <strong>“What this does”</strong></li>
         <li>Tables for any <strong>environment variables</strong> added or removed</li>
         <li>Assignee set, pending comments addressed, automated reviewer triggered</li>
       </ul>
@@ -376,7 +375,7 @@
       <h2>Closing <em>the loop</em></h2>
       <ul>
         <li>The PR flips from draft to <strong>ready for review</strong></li>
-        <li>A structured status comment is guaranteed on the ClickUp card</li>
+        <li>The pm-os card links back to the PR, after the developer confirms</li>
         <li>A short, human-sounding <strong>review request</strong> is generated with PR and card links</li>
         <li>The developer posts it — <strong>the last step is deliberately human</strong></li>
       </ul>
@@ -402,13 +401,13 @@
 
   <aside class="flow-panel" aria-label="workflow steps">
     <div class="fp-title">The flow</div>
-    <div class="fstep"><div class="fs-head"><span class="fs-n">01</span><span class="fs-name">Branch</span><span class="fs-cmd">/git-cb</span></div><div class="fs-desc">Reads the ClickUp card, creates a typed branch, moves the card to “in progress”.</div><div class="arrow-gap"></div></div>
+    <div class="fstep"><div class="fs-head"><span class="fs-n">01</span><span class="fs-name">Branch</span><span class="fs-cmd">/git-cb</span></div><div class="fs-desc">Reads the pm-os card and creates a typed branch named after it.</div><div class="arrow-gap"></div></div>
     <div class="fstep"><div class="fs-head"><span class="fs-n">02</span><span class="fs-name">Plan</span><span class="fs-cmd">/create-plan</span></div><div class="fs-desc">Structured plan — reuse, security, TDD steps, typed commits — validated by the developer and saved to <code>.plans/</code>.</div><div class="arrow-gap"></div></div>
     <div class="fstep"><div class="fs-head"><span class="fs-n">03</span><span class="fs-name">Implement</span><span class="fs-cmd">tdd</span></div><div class="fs-desc">Test-first execution; one intention per commit, one file type per commit.</div><div class="arrow-gap"></div></div>
     <div class="fstep"><div class="fs-head"><span class="fs-n">04</span><span class="fs-name">Pull request</span><span class="fs-cmd">/update-pr</span></div><div class="fs-desc">SEMVER title, Criteria of Done, env-var tables, card link — the PR explains itself.</div><div class="arrow-gap"></div></div>
     <div class="fstep"><div class="fs-head"><span class="fs-n">05</span><span class="fs-name">Review</span><span class="fs-cmd">/deep-review</span></div><div class="fs-desc">Multi-agent review, severity report; the author approves what becomes inline comments.</div><div class="arrow-gap"></div></div>
     <div class="fstep"><div class="fs-head"><span class="fs-n">06</span><span class="fs-name">Manual QA</span><span class="fs-cmd">/qa-guide</span></div><div class="fs-desc">Guided hands-on validation — proves the behavior, not just the code.</div><div class="arrow-gap"></div></div>
-    <div class="fstep"><div class="fs-head"><span class="fs-n">07</span><span class="fs-name">Handoff</span><span class="fs-cmd">/teams-msg</span></div><div class="fs-desc">PR marked ready, ClickUp comment guaranteed, review request posted by the developer.</div></div>
+    <div class="fstep"><div class="fs-head"><span class="fs-n">07</span><span class="fs-name">Handoff</span><span class="fs-cmd">/teams-msg</span></div><div class="fs-desc">PR marked ready, card linked to the PR, review request posted by the developer.</div></div>
     <div class="fp-counter"><b id="current">1</b> / <span id="total">1</span></div>
   </aside>
   <div class="fallback-counter"><span id="current2">1</span> / <span id="total2">1</span></div>

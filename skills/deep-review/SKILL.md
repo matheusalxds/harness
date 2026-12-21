@@ -130,7 +130,7 @@ Only when the diff touches agentic/LLM surface — prompt files, LLM client call
 
 Agent 8: Plan Conformance (conditional, inherits session model)
 
-Only when the repository has a persisted plan for this branch: match the ClickUp id in the branch name against `.plans/<clickup-id>-*.md` (and its split folder, if any). Skip silently otherwise. Invoke a read-only subagent with the plan path plus the commit range and file list from step 0, and ask it to check:
+Only when the repository has a persisted plan for this branch: match the pm-os issue number in the branch name (`<type>/<issue-number>-<short-description>`, as `/git-cb` names it) against `.plans/<issue-number>-*.md` (and its split folder, if any). Skip silently otherwise. Invoke a read-only subagent with the plan path plus the commit range and file list from step 0, and ask it to check:
 1. Each acceptance criterion (`AC-n`) is implemented and covered by the test the plan names.
 2. Changed files outside the plan's "Affected files" that the plan does not justify.
 3. Planned commits missing from the branch, or commits mixing file types against the plan's commit list.

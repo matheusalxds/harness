@@ -8,7 +8,7 @@ description: >
   scenarios with concrete inputs and expected outputs, a quick validation table, and
   troubleshooting. For a live session where the user tests one scenario at a time while
   feedback is collected into a ledger, use the project's interactive manual-qa skill instead.
-argument-hint: <feature description, ClickUp ID, or "current branch">
+argument-hint: <feature description, pm-os issue number, or "current branch">
 ---
 
 # Manual QA — guide generator
