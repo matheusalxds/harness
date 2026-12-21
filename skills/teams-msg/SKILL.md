@@ -1,6 +1,6 @@
 ---
 name: teams-msg
-description: "Generate a Teams message requesting review for the current branch's PR. Writes in first person, friendly human tone, with PR + ClickUp links. Optional argument: word limit (default 200). Example usage: `/teams-msg` for the default limit, `/teams-msg 100` to cap the message at 100 words."
+description: "Generate a Teams message requesting review for the current branch's PR. Writes in first person, friendly human tone, with PR + pm-os card links. Optional argument: word limit (default 200). Example usage: `/teams-msg` for the default limit, `/teams-msg 100` to cap the message at 100 words."
 ---
 
 Use the Haiku model (model: "haiku") for all Task/subagent calls in this skill to maximize speed.
@@ -9,14 +9,12 @@ This skill only generates the Teams message and never posts or sends it anywhere
 
 Before generating the message, check if the GitHub PR for the current branch is in Draft mode. If it is, use `gh pr ready` to mark it as Ready for Review first, then proceed with generating the message.
 
-Before generating the message, ensure a ClickUp comment exists for the card linked to the current branch. ClickUp access (CLI invocation, auth check) follows `~/.claude/shared/clickup-conventions.md`. Extract the card ID from the branch name (e.g. `868fwym2r` from `feat/868fwym2r-…`), then read the card's comments and resolve your own user id:
+Cards live in pm-os (`HouseNumbers/pm-os`) as GitHub issues; ClickUp is no longer used. Before generating the message, find the PR's card, in this order, stopping at the first that answers:
+1. the PR body links a pm-os issue (`https://github.com/HouseNumbers/pm-os/issues/<n>`, or `#<n>` when the PR itself is in pm-os);
+2. the PR is in pm-os and changes a project's files (`specs/<project>/...`): that project's `brief.md` has a `Card: #<n>` line;
+3. none of the above: ask the user which card, if any. Never pick a card by topic on your own. With no card, the message goes out without a `Card:` line.
 
-```bash
-node .agents/skills/clickup/query.mjs me --json
-node .agents/skills/clickup/query.mjs comments <card-id> --json
-```
-
-A comment counts as mine when its `user.id` matches the id returned by `me`. If **no comment from me** exists yet on the card, invoke the `/comment-on-cu` skill first to leave one — this is the common-forgetting case the workflow protects against. If at least one comment from me already exists, skip `/comment-on-cu` silently (the user can run it manually if a delta update is needed). Only after this check, proceed to generate the Teams message.
+Then make sure the card links back to the PR, the step people most often forget: if the issue has no comment that already links this PR (`gh issue view <n> -R HouseNumbers/pm-os --comments`), show the user the one-line comment you would post (`PR: <title> — <url>`) and post it with `gh issue comment` only after they confirm. Ask every time. If a comment already links the PR, skip this silently. Only after this check, proceed to generate the Teams message.
 
 ---
 
@@ -24,17 +22,7 @@ A comment counts as mine when its `user.id` matches the id returned by `me`. If 
 
 **Write as the actual author of the PR talking to teammates on Teams.** Always in first person. Always as a human. The message should read like something a real developer typed casually, not like an AI writing a summary.
 
-### First person — non-negotiable
-- Use `I`, `me`, `my`, `I've`, `I'm`. Not "this PR does X" — `I did X` or `I'm refining X`.
-- Never write in third person ("This PR introduces..."), passive voice ("The logic has been updated..."), or impersonal ("Changes include..."). The author is a person, not a process.
-
-### Sound like a human teammate
-Real people on Teams:
-- Share the *why* or the *thinking* behind the change, not just the what (one sentence is enough — "after the demo the processors asked for X" is better than a dry "refactors Y").
-- Use natural contractions (`I'm`, `don't`, `it's`, `we're`, `there's`).
-- Occasionally admit trade-offs or context ("small scope", "follow-up coming", "quick one").
-- Don't gush. No "Super excited to share…", "Amazing update!", "Huge win!". A friendly cheer greeting is fine (`Hey team!`, `Morning!`), over-the-top enthusiasm is not.
-- Don't market. Skip corporate verbs like `leverage`, `streamline`, `empower`, `robust`, `comprehensive`, `seamless`, `thrilled to announce`.
+Read `~/.claude/shared/human-voice.md` first and follow it: first person, human tone, AI tells, emojis, Teams formatting and the "Tuesday afternoon" test live there. The rules below are the ones specific to a PR review message.
 
 ### Message structure (opener)
 - **Always start with a short cheer greeting** followed by a blank line before the main text. Prefer a warm wave: `Hey team! 👋`, `Morning team! 👋`, `Folks! 👋`. Other friendly alternatives: `Hey team! 🎯`, `Morning! 🚀`, `Folks! ⚡` — but `👋` should be the default when no specific emoji fits the change.
@@ -50,17 +38,6 @@ Real people on Teams:
 - Avoid stiff / robotic CTAs like `Please review at your earliest convenience` or `Kindly review when possible`.
 - Still avoid over-the-top gushing (`Thanks sooo much!!`, `You're amazing!`) — warmth ≠ flattery.
 
-### Anti-patterns (AI tells — avoid)
-- Emoji stacking on every sentence or at the end of every bullet
-- Over-explaining obvious things
-- Marketing adjectives ("clean implementation", "elegant solution")
-- "This refactor/change/update …" as sentence opener (reads robotic — use `I did…` / `I'm…` instead)
-- Listing what was *not* changed just for completeness (only mention if genuinely reassuring)
-- Ending with two separate thank-yous/sign-offs
-
-### Lightweight test before sending
-Re-read the draft and ask: *"Would I actually type this on Teams on a Tuesday afternoon?"* If it sounds like a press release or a demo script, rewrite.
-
 ---
 
 ## Message guidelines
@@ -72,14 +49,10 @@ Re-read the draft and ask: *"Would I actually type this on Teams on a Tuesday af
 - Use backticks (`` ` ``) to highlight important fields, file names, technical keywords.
 - End with a warm closing that asks for review without sounding transactional — see "Message structure (closing)" above for examples.
 - Max $ARGUMENTS words (default: 200 if no argument provided). Shorter is usually better.
-- Emojis: use sparingly and only positive, upbeat ones (✅, 🎯, 🚀, 🧩, 🔧, 🤖, 🙏, 💡, 🎉, ⚡, 🛠️). Usually 1–3 emojis total in the whole message is enough (one in the cheer, optionally one at the sign-off).
-- Leave out emojis that convey negativity, awkwardness, frustration, or problems, like 😅, 😬, 😩, 😭, 😰, 🤦, 😓, 💀, 🥲.
-- Separate each context in a different paragraph (short paragraphs, Teams-friendly).
-- Use bullets to explain the concrete changes when there are multiple.
+- Emojis follow the shared file; here usually one in the cheer and optionally one at the sign-off.
 - Add the PR link (prefix `PR:`).
-- Add the ClickUp card link on the next line (prefix `Card:`).
+- Add the pm-os card link on the next line (prefix `Card:`), as the plain issue URL. Leave the line out when the PR has no card.
 - If you find multiple repos using the same context, ask the user if they prefer to separate in multiple messages or a single message.
-- Teams bold uses `*single asterisks*`, **not** `**double**`. Same goes for other structures.
 - If the PR is in Draft mode, run `gh pr ready` first.
 
 ---
@@ -107,7 +80,7 @@ Why it's bad: cheer runs into the same line as the pitch, "Super excited", third
 > Branch 1 of 4 on this card, `LO`, `Title`, and `HOI` follow-ups next.
 >
 > PR: https://github.com/…
-> Card: https://app.clickup.com/…
+> Card: https://github.com/HouseNumbers/pm-os/issues/…
 >
 > Appreciate any eyes on it when you have a moment, thanks a bunch! 🙏
 
