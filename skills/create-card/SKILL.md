@@ -1,15 +1,22 @@
 ---
-name: create-cu-card
-description: Writes ClickUp card content in the house format — Summary, What?, Why?, How?, Acceptance Criteria, Slack — following ClickUp's description rendering rules. Use when the user asks to create a ClickUp card, write a ticket, or draft card content.
+name: create-card
+description: Writes card content in the house format — Title, Summary, What?, Why?, How?, Acceptance Criteria, optional discussion link — as plain Markdown, and creates it as a GitHub issue after the user approves the draft and the repository. Use when the user asks to create a card, write a ticket or an issue, or draft card content.
 disable-model-invocation: true
 ---
 
-# Rules for Creating ClickUp Cards
+# Rules for Creating Cards
 
-Shared conventions (per-surface rendering rules, language): read `~/.claude/shared/clickup-conventions.md` first and follow it. Before creating the card, show the drafted content to the user and confirm the destination list — never create a card in a guessed location.
+The format below works on any tracker. The default destination is a GitHub issue.
+
+## Creating the card
+
+1. Draft the title and body following the sections below. If the destination repository has an issue template or its own card format, follow it instead and say so.
+2. Show the draft and ask which repository it goes to. Never create a card in a guessed location.
+3. Only after the user approves the draft and the repository, write the body to a temporary file and run `gh issue create -R <owner>/<repo> --title "<title>" --body-file <file>`. Report the issue URL.
+4. If the user only wants the text (another tracker, or to paste it themselves), stop after step 2 and hand over the Markdown.
 
 ## Formatting Rules
-- Formatting follows the **task descriptions** surface rules in the shared conventions file: `###` titles, `####` nested sub-titles, `-` bullets, no inline code spans, blank lines only before section titles
+- Plain Markdown: `###` titles, `####` nested sub-titles, `-` bullets, backticks for code, file names and identifiers
 - Chain title levels by context: a sub-title nested inside a section's context uses `####` (H4) (e.g. Deliverables inside Spike scope, Phasing inside How?). Inline bold labels with content on the same line (e.g. **Done when:** ...) stay bold, they are not titles
 - Use `-` for bullets in What/Why/How sections; the Summary flow uses a numbered list
 - NEVER modify sections other than Summary/What/Why/How/Acceptance Criteria - preserve them exactly as provided
@@ -51,8 +58,8 @@ Shared conventions (per-surface rendering rules, language): read `~/.claude/shar
 - For trivial cards the criteria may collapse to a single bullet, but the section is never omitted
 - Each criterion as a separate bullet with `-`
 
-### Slack
-- Always include this section with the relevant Slack thread link
+### Discussion
+- Optional: include it only when the work came from a conversation, with the thread link (Teams, Slack or any other tool). Leave the section out when there is none.
 
 ## Output Format Example
 
@@ -83,12 +90,12 @@ The detailed plan follows.
 - A concrete, checkable condition that means done (e.g. a passing test, a metric threshold, an observable behavior).
 - How each criterion is verified when not obvious (which test, command, or report).
 
-### Slack
-<link to relevant Slack thread>
+### Discussion
+<link to the thread, only when there is one>
 ```
 
 ## Important
 - Keep the same style consistent across all cards
 - Be specific and actionable
 - Avoid vague descriptions
-- NEVER modify other sections (e.g. Slack) - keep them exactly as provided
+- NEVER modify other sections (e.g. Discussion) - keep them exactly as provided
