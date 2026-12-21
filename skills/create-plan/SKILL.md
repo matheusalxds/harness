@@ -1,12 +1,19 @@
 ---
 name: create-plan
-description: Builds a disciplined implementation plan for a ClickUp card — YAGNI/DRY/TDD principles, reuse discovery, security requirements, typed commit sequence, and a structured plan format with risks and out-of-scope sections. Use when the user asks to plan a card or feature.
-argument-hint: <clickup-card-id-or-url>
+description: Builds a disciplined implementation plan for a pm-os card (a GitHub issue in HouseNumbers/pm-os) or, when there is no card, for a task the user describes — YAGNI/DRY/TDD principles, reuse discovery, security requirements, typed commit sequence, and a structured plan format with risks and out-of-scope sections. Use when the user asks to plan a card or feature.
+argument-hint: [pm-os-issue-number-or-url | task description]
 ---
 
 # Create Implementation Plan
 
 Draft an implementation plan for the card provided in: $ARGUMENTS
+
+Cards live in pm-os (`HouseNumbers/pm-os`) as GitHub issues; ClickUp is no longer used. Throughout this skill, "card" means that issue or, when there is none, the task the user described.
+
+## Step 0: find the card
+
+1. `$ARGUMENTS` has a pm-os issue (`https://github.com/HouseNumbers/pm-os/issues/<n>`, `#<n>` or `<n>`): read it with `gh issue view <n> -R HouseNumbers/pm-os --comments`.
+2. Otherwise, ask the user (`AskUserQuestion`) whether there is a pm-os issue for this work. If there is, read it as in 1. If there is not, the card is the task as described in `$ARGUMENTS` and in the conversation; follow the same steps below with it.
 
 > **Per-project scope:** the references to `packages/shared-domains`, `packages/shared-middlewares`, and the `reuse-hunter`/`security-sentinel` agents apply to the HouseNumbers/Zora monorepo. In other projects, apply the same principles using that project's own artifacts and the `general-reuse-architect`/`general-security-sentinel` agents.
 
@@ -63,7 +70,7 @@ When planning the **Implementation steps** section, each commit must appear on i
 
 ## Mandatory steps
 
-1. **Read the ticket in full before starting** — title, description, comments, attachments, and subtasks. Don't jump to code without understanding the problem, the impact, the success criteria, and the constraints. If there's ambiguity, ask before planning (`AskUserQuestion`).
+1. **Read the card in full before starting** — the issue's title, body, and comments, or the user's full description when there is no issue. Don't jump to code without understanding the problem, the impact, the success criteria, and the constraints. If there's ambiguity, ask before planning (`AskUserQuestion`).
 
 2. **Read the codebase for real context** — explore the affected areas (handlers, domain, schemas, tests, utilities, types) to understand how the system works today. Use `Explore` agents in parallel when the scope spans multiple areas. The plan must fit the existing conventions and patterns, not create parallel ones.
 
@@ -87,7 +94,7 @@ When planning the **Implementation steps** section, each commit must appear on i
 
 9.5 **Independent critique before presenting** (every plan): launch a `Plan` subagent (read-only; leave `model` unset so it inherits the session model) with only the card content, the draft plan, and the "Red flags in a plan" list below. Leave out your own reasoning and exploration notes: the critic's value is a context that has not seen how the plan was reached. Ask it to check the plan against the card and the real code, and to report only gaps that affect correctness or the card's requirements: a card requirement with no acceptance criterion, a criterion with no test, a red flag hit, or an assumption about the code that the files contradict, each citing the plan line or file it refers to and stating the concrete change to the plan that fixes it. "No gaps found" is a valid and expected result for a sound plan: a critic asked to find gaps usually reports some anyway, so tell it to return only constructive findings. Drop any finding that has no concrete fix or is about style, wording, or "nice to have". Apply the fixes that hold up, and tell the user which findings you dismissed and why.
 
-10. **Persist the plan after the user validates it** — once the user approves the plan, save it in full to `.plans/<clickup-id>-<slug>.md` at the repository root. Ensure `.plans/` is git-ignored **without touching the team's `.gitignore`**: add the line `.plans/` to `.git/info/exclude` if it's not already there. Tell the user the saved path — that file allows resuming implementation in another session and is the default input of `/split-plan`.
+10. **Persist the plan after the user validates it** — once the user approves the plan, save it in full to `.plans/<issue-number>-<slug>.md` at the repository root (`.plans/<slug>.md` when there is no pm-os issue). Ensure `.plans/` is git-ignored **without touching the team's `.gitignore`**: add the line `.plans/` to `.git/info/exclude` if it's not already there. Tell the user the saved path — that file allows resuming implementation in another session and is the default input of `/split-plan`.
 
 11. **Keep Progress current during implementation**: when implementation starts or resumes in a new session, read the plan's Progress section and `git log` first. Mark a criterion `done` only after its test or Verification command passes, recording the command and the date as evidence. A criterion without recorded evidence stays `pending`, whatever the code looks like.
 
