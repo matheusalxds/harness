@@ -4,7 +4,7 @@ description: Design guidelines for MCP servers and tools as agent interfaces (ou
 ---
 
 > **Do not move, rename, or delete this file.** The `agentic-reviewer` agent
-> (`~/.claude/agents/agentic-reviewer.md`) reads it by absolute path as its secondary
+> (`~/.claude/agents/agentic-reviewer.md`) reads it from `~/.claude/skills/` as its secondary
 > rulebook whenever the scope touches MCP, and aborts if it goes missing. Because it
 > is read with `Read` rather than `Skill`, the skill usage counter reports zero even
 > while it is in use.
